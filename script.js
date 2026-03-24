@@ -1,38 +1,49 @@
-// =============================
-// ELEMENTOS PRINCIPAIS
-// =============================
+// ELEMENTOS
 const input = document.getElementById("input-habito");
 const btnCriar = document.getElementById("btn-criar");
 const lista = document.querySelector(".lista-habitos");
 
-// telas
 const telaHabitos = document.querySelector(".seus-habitos");
 const telaCriar = document.querySelector(".criar-habito");
 const telaProgresso = document.querySelector(".progresso");
 
-// botões navegação
 const btnProgresso = document.getElementById("btn-progresso");
 const btnHabitos = document.getElementById("btn-habitos");
+const btnReset = document.getElementById("btn-reset");
+
+const boasVindas = document.getElementById("boas-vindas");
 
 
 // =============================
-// EVENTOS INICIAIS
+// USUÁRIO
 // =============================
+function carregarUsuario() {
+    let nome = localStorage.getItem("usuario");
 
-// criar hábito
+    if (!nome) {
+        nome = prompt("Digite seu nome:");
+        localStorage.setItem("usuario", nome);
+    }
+
+    boasVindas.textContent = `Bem-vindo, ${nome} 👋`;
+}
+
+carregarUsuario();
+
+
+// =============================
+// EVENTOS
+// =============================
 btnCriar.addEventListener("click", criarHabito);
 
-// enter no input
 input.addEventListener("keypress", (e) => {
     if (e.key === "Enter") criarHabito();
 });
 
-// navegação
 btnProgresso.addEventListener("click", () => {
     telaHabitos.classList.add("hidden");
     telaCriar.classList.add("hidden");
     telaProgresso.classList.remove("hidden");
-
     atualizarProgresso();
 });
 
@@ -42,29 +53,32 @@ btnHabitos.addEventListener("click", () => {
     telaProgresso.classList.add("hidden");
 });
 
+// RESET
+btnReset.addEventListener("click", () => {
+    if (!confirm("Apagar TODOS os dados?")) return;
+
+    localStorage.clear();
+    location.reload();
+});
+
 
 // =============================
-// CRIAR HÁBITO
+// CRIAR
 // =============================
 function criarHabito() {
-
     const nome = input.value.trim();
     if (!nome) return;
 
-    const id = nome.toLowerCase().replace(/\s+/g, "-");
+    const id = Date.now().toString();
 
-    // evita duplicados
-    if (localStorage.getItem(id)) {
-        alert("Esse hábito já existe");
-        return;
-    }
-
-    const dados = { dias: 0, ultimaData: null };
+    const dados = {
+        nome,
+        dias: 0,
+        ultimaData: null
+    };
 
     localStorage.setItem(id, JSON.stringify(dados));
-
-    adicionarNaTela(nome, id, dados);
-
+    adicionarNaTela(id, dados);
     salvarLista(id);
 
     input.value = "";
@@ -72,18 +86,17 @@ function criarHabito() {
 
 
 // =============================
-// ADICIONAR NA TELA
+// UI
 // =============================
-function adicionarNaTela(nome, id, dados) {
-
+function adicionarNaTela(id, dados) {
     const div = document.createElement("div");
     div.classList.add("habito");
     div.dataset.id = id;
 
     div.innerHTML = `
-        <div class="habito-info">
-            <span>${nome}</span>
-            <span class="dias">🔥 ${dados.dias} dias</span>
+        <div>
+            <span>${dados.nome}</span>
+            <span class="dias">🔥 ${dados.dias}</span>
         </div>
         <div class="habito-acao">
             <button class="btn-check">✔️</button>
@@ -91,69 +104,84 @@ function adicionarNaTela(nome, id, dados) {
         </div>
     `;
 
-    // botão marcar
-    const btnCheck = div.querySelector(".btn-check");
-    btnCheck.addEventListener("click", () => marcarHabito(div));
+    const hoje = new Date().toLocaleDateString();
+    if (dados.ultimaData === hoje) {
+        div.classList.add("feito");
+    }
 
-    // botão deletar
-    const btnDelete = div.querySelector(".btn-delete");
-    aplicarEventoDeletar(btnDelete);
+    div.querySelector(".btn-check").addEventListener("click", () => marcar(div));
+    aplicarDelete(div.querySelector(".btn-delete"));
 
     lista.appendChild(div);
 }
 
 
 // =============================
-// MARCAR HÁBITO
+// MARCAR + STREAK INTELIGENTE
 // =============================
-function marcarHabito(div) {
-
+function marcar(div) {
     const id = div.dataset.id;
     const hoje = new Date().toLocaleDateString();
 
     let dados = JSON.parse(localStorage.getItem(id));
 
-    if (dados.ultimaData === hoje) {
-        alert("Você já marcou hoje");
-        return;
-    }
+    if (dados.ultimaData === hoje) return alert("Já fez hoje");
 
     dados.dias++;
     dados.ultimaData = hoje;
 
     localStorage.setItem(id, JSON.stringify(dados));
 
-    const span = div.querySelector(".dias");
-    span.textContent = `🔥 ${dados.dias} dias`;
-
+    div.querySelector(".dias").textContent = `🔥 ${dados.dias}`;
     div.classList.add("feito");
+
+    atualizarStreak();
 
     atualizarProgresso();
 }
 
 
 // =============================
-// DELETAR HÁBITO
+// STREAK INTELIGENTE
 // =============================
-function aplicarEventoDeletar(botao) {
+function atualizarStreak() {
 
-    botao.addEventListener("click", () => {
+    const hoje = new Date();
+    const ontem = new Date();
+    ontem.setDate(hoje.getDate() - 1);
 
-        const habito = botao.closest(".habito");
-        const id = habito.dataset.id;
+    const hojeStr = hoje.toLocaleDateString();
+    const ontemStr = ontem.toLocaleDateString();
 
-        const confirmar = confirm("Deseja apagar esse hábito?");
-        if (!confirmar) return;
+    let ultimoDia = localStorage.getItem("ultimoDiaGlobal");
+    let streak = parseInt(localStorage.getItem("streak")) || 0;
 
-        // remove da tela
-        habito.remove();
+    if (ultimoDia === hojeStr) return;
 
-        // remove dados do hábito
+    if (ultimoDia === ontemStr) {
+        streak++;
+    } else {
+        streak = 1;
+    }
+
+    localStorage.setItem("streak", streak);
+    localStorage.setItem("ultimoDiaGlobal", hojeStr);
+}
+
+
+// =============================
+// DELETE
+// =============================
+function aplicarDelete(btn) {
+    btn.addEventListener("click", () => {
+        const div = btn.closest(".habito");
+        const id = div.dataset.id;
+
+        div.remove();
         localStorage.removeItem(id);
 
-        // remove da lista
         let listaIds = JSON.parse(localStorage.getItem("listaHabitos")) || [];
-        listaIds = listaIds.filter(item => item !== id);
+        listaIds = listaIds.filter(i => i !== id);
 
         localStorage.setItem("listaHabitos", JSON.stringify(listaIds));
 
@@ -163,39 +191,24 @@ function aplicarEventoDeletar(botao) {
 
 
 // =============================
-// SALVAR LISTA DE HÁBITOS
+// LISTA
 // =============================
 function salvarLista(id) {
-
     let listaIds = JSON.parse(localStorage.getItem("listaHabitos")) || [];
-
     listaIds.push(id);
-
     localStorage.setItem("listaHabitos", JSON.stringify(listaIds));
 }
 
 
 // =============================
-// CARREGAR HÁBITOS SALVOS
+// LOAD
 // =============================
 function carregar() {
-
-    const listaIds = JSON.parse(localStorage.getItem("listaHabitos"));
-
-    if (!listaIds) return;
+    const listaIds = JSON.parse(localStorage.getItem("listaHabitos")) || [];
 
     listaIds.forEach(id => {
-
-        let dados = JSON.parse(localStorage.getItem(id));
-
-        // compatibilidade com versão antiga
-        if (typeof dados === "number") {
-            dados = { dias: dados, ultimaData: null };
-        }
-
-        const nome = id.replace(/-/g, " ");
-
-        adicionarNaTela(nome, id, dados);
+        const dados = JSON.parse(localStorage.getItem(id));
+        adicionarNaTela(id, dados);
     });
 }
 
@@ -209,16 +222,27 @@ function atualizarProgresso() {
 
     const listaIds = JSON.parse(localStorage.getItem("listaHabitos")) || [];
 
+    let feitosHoje = 0;
     let totalDias = 0;
+
+    const hoje = new Date().toLocaleDateString();
 
     listaIds.forEach(id => {
         const dados = JSON.parse(localStorage.getItem(id));
 
-        if (dados && dados.dias) {
-            totalDias += dados.dias;
-        }
+        if (dados.dias) totalDias += dados.dias;
+        if (dados.ultimaData === hoje) feitosHoje++;
     });
+
+    const porcentagem = listaIds.length
+        ? Math.round((feitosHoje / listaIds.length) * 100)
+        : 0;
 
     document.getElementById("total-habitos").textContent = listaIds.length;
     document.getElementById("total-dias").textContent = totalDias;
+    document.getElementById("streak").textContent =
+        localStorage.getItem("streak") || 0;
+
+    document.getElementById("barra").style.width = porcentagem + "%";
+    document.getElementById("porcentagem").textContent = porcentagem + "%";
 }
