@@ -22,4 +22,4 @@ Projeto desenvolvido para praticar manipulação de DOM, lógica de estado e per
 ![Preview do Projeto](preview.png.jpg)
 
 ## 🔗 Acesso
-Em breve (deploy no Vercel)
+https://flow-track-five.vercel.app
