@@ -1,0 +1,244 @@
+/* =============================
+   RESET GLOBAL
+   ============================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* =============================
+   BODY (FUNDO E TIPOGRAFIA)
+   ============================= */
+body {
+    background: linear-gradient(135deg, #4b73e0, #2c3e9e);
+    font-family: sans-serif;
+    color: #fff;
+}
+
+
+/* =============================
+   HEADER (TOPO)
+   ============================= */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; /* alinhamento vertical corrigido */
+    padding: 20px 40px;
+}
+
+/* navegação */
+nav ul {
+    display: flex;
+    gap: 20px;
+}
+
+nav li {
+    cursor: pointer;
+    font-family: "Agbalumo", sans-serif; /* fallback adicionado */
+}
+
+
+/* =============================
+   LOGO (HEADER)
+   ============================= */
+.logo img {
+    height: 60px; /* reduzido (200px era muito grande) */
+    width: auto;
+    display: block;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.logo img:hover {
+    transform: scale(1.05);
+}
+
+
+/* =============================
+   LOGO CENTRAL (TOPO DO APP)
+   ============================= */
+.logo-topo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.logo-topo img {
+    height: 200px;
+    width: auto;
+}
+
+
+/* =============================
+   CONTAINER PRINCIPAL
+   ============================= */
+.container {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+}
+
+
+/* =============================
+   CARDS (SEÇÕES)
+   ============================= */
+.criar-habito,
+.seus-habitos {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+
+/* =============================
+   INPUT (CRIAR HÁBITO)
+   ============================= */
+.input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    outline: none; /* remove borda azul do navegador */
+}
+
+.input-area button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* feedback hover */
+.input-area button:hover {
+    background: #eaeaea;
+}
+
+
+/* =============================
+   CARD DE HÁBITO
+   ============================= */
+.habito {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.2);
+}
+
+
+/* informações (nome + dias) */
+.habito-info {
+    display: flex;
+    gap: 10px;
+}
+
+
+/* botão de ação */
+.habito-acao button {
+    background: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.habito-acao button:hover {
+    background: #eaeaea;
+}
+
+
+/* =============================
+   FEEDBACK VISUAL (HÁBITO FEITO)
+   ============================= */
+.habito.feito {
+    background: rgba(0,255,100,0.3);
+}
+
+
+/* =============================
+   UTILITÁRIO
+   ============================= */
+.hidden {
+    display: none;
+}
+
+
+/* =============================
+   RESPONSIVIDADE (TABLET / MOBILE)
+   ============================= */
+@media (max-width: 768px) {
+
+    /* header em coluna */
+    header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    /* nav centralizado */
+    nav ul {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    /* container ajustado */
+    .container {
+        padding: 15px;
+    }
+
+    /* input em coluna */
+    .input-area {
+        flex-direction: column;
+    }
+
+    .input-area input,
+    .input-area button {
+        width: 100%;
+    }
+
+    /* card de hábito em coluna */
+    .habito {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    /* botão ocupa largura */
+    .habito-acao {
+        width: 100%;
+    }
+
+    .habito-acao button {
+        width: 100%;
+    }
+}
+
+.habito-acao {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-delete {
+    background: #ff4d4d;
+    color: #fff;
+}
+
+.btn-delete:hover {
+    background: #ff1a1a;
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowTrack</title>
+
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Agbalumo&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header>
+    <nav>
+        <ul>
+            <!-- links com id para controle via JS -->
+            <li><a href="#" id="btn-progresso">Progresso</a></li>
+            <li><a href="#" id="btn-habitos">Novo Hábito</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="container">
+
+    <!-- logo central -->
+    <div class="logo-topo">
+        <img src="img/FlowTrack.png" alt="Logo FlowTrack">
+    </div>
+
+    <!-- CRIAR HÁBITO -->
+    <section class="criar-habito">
+        <h2>Novo hábito</h2>
+
+        <div class="input-area">
+            <input type="text" id="input-habito" placeholder="Ex: Ler 10 páginas">
+            <button id="btn-criar">Adicionar</button>
+        </div>
+    </section>
+
+    <!-- LISTA DE HÁBITOS -->
+    <section class="seus-habitos">
+        <h3>Seus hábitos</h3>
+        <div class="lista-habitos"></div>
+    </section>
+
+    <!-- TELA DE PROGRESSO -->
+    <section class="progresso hidden">
+        <h2>Seu progresso</h2>
+
+        <div class="resumo">
+            <p>Total de hábitos: <span id="total-habitos">0</span></p>
+            <p>Total de dias acumulados: <span id="total-dias">0</span></p>
+        </div>
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
